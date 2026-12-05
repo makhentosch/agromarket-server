@@ -1,6 +1,9 @@
 -- Схема базы «АгроМаркета». Выполняется командой npm run db:init
 -- ВНИМАНИЕ: таблицы удаляются и создаются заново, все данные пропадают
 
+-- сначала таблицы заказов ЛР13: они ссылаются на products и users
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS customer_orders;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS users;
