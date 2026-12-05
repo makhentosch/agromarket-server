@@ -40,6 +40,11 @@ export const productSchema = z.object({
     .max(20, 'Единица измерения: не длиннее 20 символов')
     .optional(),
   image: z.url('Картинка: нужна ссылка http(s)').max(2000).nullable().optional(),
+  stock: z.coerce.number({ error: 'Остаток должен быть числом' })
+    .int('Остаток: целое число')
+    .min(0, 'Остаток не может быть отрицательным')
+    .max(1_000_000, 'Остаток слишком большой')
+    .optional(),
 });
 
 // для PATCH: все поля необязательны, но хотя бы одно должно быть
@@ -63,4 +68,17 @@ export const orderSchema = z.object({
     .max(1_000_000, 'Объём заказа слишком большой'),
   date: z.union([z.iso.date('Некорректная дата'), z.literal('')]).nullable().optional(),
   comment: optionalText(1000, 'Комментарий: не длиннее 1000 символов'),
+});
+
+// Заказ из корзины (ЛР13): только id товаров и количество. Цены и сумму считает сервер
+export const checkoutSchema = z.object({
+  items: z.array(z.object({
+    productId: z.number({ error: 'Укажите товар' }).int().positive(),
+    quantity: z.number({ error: 'Укажите количество' }).int('Количество: целое число')
+      .min(1, 'Количество: не меньше 1')
+      .max(100, 'Не больше 100 штук одного товара'),
+  }), { error: 'Корзина пуста' }).min(1, 'Корзина пуста').max(50, 'Слишком много позиций'),
+  address: z.string({ error: 'Укажите адрес доставки' }).trim()
+    .min(5, 'Укажите адрес доставки')
+    .max(200, 'Адрес: не длиннее 200 символов'),
 });
