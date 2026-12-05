@@ -12,6 +12,11 @@ export function errorHandler(err, req, res, next) {
     return res.status(413).json({ error: 'Слишком большое тело запроса' });
   }
 
+  // Нарушение внешнего ключа: например, удаление товара, который уже есть в заказах
+  if (err.code === '23503') {
+    return res.status(409).json({ error: 'Нельзя удалить: на запись ссылаются другие данные (например, заказы)' });
+  }
+
   const isProd = process.env.NODE_ENV === 'production';
   res.status(status).json({
     // наружу: для 5xx в продакшене - только общая фраза
